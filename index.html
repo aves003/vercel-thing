@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Competitive Intelligence Dashboard - Real-time stock performance tracking for major technology companies">
+    <meta name="keywords" content="stock analysis, competitive intelligence, technology sector, business dashboard">
+    <meta property="og:title" content="Competitive Intelligence Dashboard">
+    <meta property="og:description" content="Technology Sector Stock Analysis - Track competitor performance in real-time">
+    <meta property="og:type" content="website">
+    <title>Competitive Intelligence Dashboard | Technology Sector Analysis</title>
+
+    <style>
+        /* =====================================================
+           GLOBAL STYLES & RESET
+           ===================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* High-contrast color palette for WCAG AA compliance */
+            --primary-bg: #0a0e27;
+            --secondary-bg: #141b3b;
+            --card-bg: #1a2142;
+            --text-primary: #ffffff;
+            --text-secondary: #a8b2d1;
+            --accent-blue: #4a9eff;
+            --accent-green: #00c853;
+            --accent-red: #ff1744;
+            --border-color: #2d3a5f;
+            --hover-bg: #242d4f;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        /* =====================================================
+           HEADER SECTION
+           ===================================================== */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #4a9eff 0%, #00c853 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 300;
+        }
+
+        /* =====================================================
+           MAIN CONTAINER & CARD
+           ===================================================== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px var(--shadow);
+            border: 1px solid var(--border-color);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        /* =====================================================
+           CONTROL BUTTONS
+           ===================================================== */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .timestamp {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timestamp::before {
+            content: "🕒";
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-refresh {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-refresh:hover:not(:disabled) {
+            background: #357abd;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(74, 158, 255, 0.4);
+        }
+
+        .btn-export {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .btn-export:hover:not(:disabled) {
+            background: #00a043;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 200, 83, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* =====================================================
+           TABLE STYLES
+           ===================================================== */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--secondary-bg);
+        }
+
+        thead {
+            background: var(--primary-bg);
+        }
+
+        th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            color: var(--accent-blue);
+            border-bottom: 2px solid var(--accent-blue);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 1rem;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--hover-bg);
+        }
+
+        .ticker-cell {
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-family: 'Courier New', monospace;
+        }
+
+        .price-cell {
+            font-weight: 700;
+            font-size: 1.1rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .price-highest {
+            color: var(--accent-green);
+            position: relative;
+        }
+
+        .price-highest::after {
+            content: "▲";
+            margin-left: 8px;
+            font-size: 0.8rem;
+        }
+
+        .price-lowest {
+            color: var(--accent-red);
+            position: relative;
+        }
+
+        .price-lowest::after {
+            content: "▼";
+            margin-left: 8px;
+            font-size: 0.8rem;
+        }
+
+        .indicator-cell {
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        /* =====================================================
+           LOADING & ERROR STATES
+           ===================================================== */
+        .loading-state,
+        .error-state {
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .loading-state {
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 20px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .error-state {
+            color: var(--accent-red);
+        }
+
+        .error-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .error-message {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .error-details {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* =====================================================
+           ANIMATIONS
+           ===================================================== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* =====================================================
+           RESPONSIVE DESIGN
+           ===================================================== */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header p {
+                font-size: 1rem;
+            }
+
+            .dashboard-card {
+                padding: 20px;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+
+            th, td {
+                padding: 12px 8px;
+                font-size: 0.9rem;
+            }
+
+            .price-cell {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            th, td {
+                padding: 10px 6px;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* =====================================================
+           ACCESSIBILITY ENHANCEMENTS
+           ===================================================== */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus styles for keyboard navigation */
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid var(--accent-blue);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <h1>Competitive Intelligence Dashboard</h1>
+        <p>Technology Sector Stock Analysis</p>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="container">
+        <div class="dashboard-card">
+            <!-- Control Panel -->
+            <div class="controls">
+                <div class="timestamp" id="timestamp">
+                    Loading...
+                </div>
+                <div class="button-group">
+                    <button class="btn-refresh" id="refreshBtn" onclick="fetchStockData()">
+                        <span>🔄</span>
+                        <span>Refresh Data</span>
+                    </button>
+                    <button class="btn-export" id="exportBtn" onclick="exportToCSV()">
+                        <span>📊</span>
+                        <span>Export to CSV</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Data Display Area -->
+            <div id="dataContainer"></div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * =====================================================
+         * GLOBAL STATE MANAGEMENT
+         * =====================================================
+         */
+        let stockData = [];
+        let isLoading = false;
+
+        /**
+         * =====================================================
+         * INITIALIZATION
+         * =====================================================
+         */
+        // Fetch data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchStockData();
+        });
+
+        /**
+         * =====================================================
+         * DATA FETCHING
+         * =====================================================
+         */
+
+        /**
+         * Fetches stock data from the serverless API endpoint
+         */
+        async function fetchStockData() {
+            if (isLoading) return;
+
+            isLoading = true;
+            updateButtons(true);
+            showLoadingState();
+
+            try {
+                const response = await fetch('/api/stocks');
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success && result.data) {
+                    stockData = result.data;
+                    renderStockTable();
+                    updateTimestamp(result.timestamp);
+                } else {
+                    throw new Error('Invalid response format from API');
+                }
+
+            } catch (error) {
+                console.error('Error fetching stock data:', error);
+                showErrorState(error.message);
+            } finally {
+                isLoading = false;
+                updateButtons(false);
+            }
+        }
+
+        /**
+         * =====================================================
+         * UI RENDERING FUNCTIONS
+         * =====================================================
+         */
+
+        /**
+         * Displays loading state with spinner
+         */
+        function showLoadingState() {
+            const container = document.getElementById('dataContainer');
+            container.innerHTML = `
+                <div class="loading-state">
+                    <div class="spinner" role="status" aria-label="Loading"></div>
+                    <p>Fetching latest data...</p>
+                </div>
+            `;
+        }
+
+        /**
+         * Displays error state with message
+         * @param {string} message - Error message to display
+         */
+        function showErrorState(message) {
+            const container = document.getElementById('dataContainer');
+            container.innerHTML = `
+                <div class="error-state" role="alert">
+                    <div class="error-icon">⚠️</div>
+                    <div class="error-message">Unable to load data. Please try again.</div>
+                    <div class="error-details">Error: ${escapeHtml(message)}</div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the stock data table with highlighting
+         */
+        function renderStockTable() {
+            // Filter out stocks with errors or null prices
+            const validStocks = stockData.filter(stock => stock.price !== null && !stock.error);
+
+            if (validStocks.length === 0) {
+                showErrorState('No valid stock data available');
+                return;
+            }
+
+            // Find highest and lowest prices
+            const prices = validStocks.map(stock => stock.price);
+            const highestPrice = Math.max(...prices);
+            const lowestPrice = Math.min(...prices);
+
+            // Build table HTML
+            let tableHTML = `
+                <div class="table-container">
+                    <table role="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Company</th>
+                                <th scope="col">Ticker</th>
+                                <th scope="col">Current Price</th>
+                                <th scope="col">Change Indicator</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            stockData.forEach(stock => {
+                if (stock.error || stock.price === null) {
+                    // Show error row for failed stocks
+                    tableHTML += `
+                        <tr>
+                            <td>${escapeHtml(stock.companyName)}</td>
+                            <td class="ticker-cell">${escapeHtml(stock.ticker)}</td>
+                            <td colspan="2" style="color: var(--accent-red);">Error: ${escapeHtml(stock.error || 'No data')}</td>
+                        </tr>
+                    `;
+                } else {
+                    const price = stock.price;
+                    const isHighest = price === highestPrice;
+                    const isLowest = price === lowestPrice;
+                    const priceClass = isHighest ? 'price-highest' : (isLowest ? 'price-lowest' : '');
+                    const indicator = isHighest ? '🟢' : (isLowest ? '🔴' : '⚪');
+                    const indicatorLabel = isHighest ? 'Highest' : (isLowest ? 'Lowest' : 'Neutral');
+
+                    tableHTML += `
+                        <tr>
+                            <td>${escapeHtml(stock.companyName)}</td>
+                            <td class="ticker-cell">${escapeHtml(stock.ticker)}</td>
+                            <td class="price-cell ${priceClass}">$${formatPrice(price)}</td>
+                            <td class="indicator-cell" title="${indicatorLabel}">${indicator}</td>
+                        </tr>
+                    `;
+                }
+            });
+
+            tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('dataContainer').innerHTML = tableHTML;
+        }
+
+        /**
+         * =====================================================
+         * CSV EXPORT FUNCTIONALITY
+         * =====================================================
+         */
+
+        /**
+         * Exports current stock data to CSV file
+         */
+        function exportToCSV() {
+            if (stockData.length === 0) {
+                alert('No data available to export');
+                return;
+            }
+
+            // Create CSV header
+            let csv = 'Company,Ticker,Current Price,Timestamp\n';
+
+            // Add data rows
+            stockData.forEach(stock => {
+                if (!stock.error && stock.price !== null) {
+                    csv += `"${stock.companyName}","${stock.ticker}","$${formatPrice(stock.price)}","${stock.timestamp}"\n`;
+                }
+            });
+
+            // Create blob and download
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', `competitor-stock-analysis-${formatDateForFilename()}.csv`);
+            link.style.visibility = 'hidden';
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        /**
+         * =====================================================
+         * UTILITY FUNCTIONS
+         * =====================================================
+         */
+
+        /**
+         * Formats price to 2 decimal places
+         * @param {number} price - Price value
+         * @returns {string} Formatted price
+         */
+        function formatPrice(price) {
+            return parseFloat(price).toFixed(2);
+        }
+
+        /**
+         * Updates the timestamp display
+         * @param {string} timestamp - ISO timestamp string
+         */
+        function updateTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            const formatted = date.toLocaleString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('timestamp').textContent = `Last updated: ${formatted}`;
+        }
+
+        /**
+         * Formats current date for filename
+         * @returns {string} Formatted date string
+         */
+        function formatDateForFilename() {
+            const now = new Date();
+            return now.toISOString().slice(0, 19).replace(/:/g, '-');
+        }
+
+        /**
+         * Escapes HTML to prevent XSS attacks
+         * @param {string} text - Text to escape
+         * @returns {string} Escaped text
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Updates button states during loading
+         * @param {boolean} disabled - Whether buttons should be disabled
+         */
+        function updateButtons(disabled) {
+            document.getElementById('refreshBtn').disabled = disabled;
+            document.getElementById('exportBtn').disabled = disabled;
+        }
+    </script>
+</body>
+</html>
